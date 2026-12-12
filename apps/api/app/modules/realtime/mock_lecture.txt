@@ -1,0 +1,9 @@
+Today we are looking at how a machine learning model learns from examples. A training dataset contains input features and target labels. During training, the model makes a prediction, compares that prediction with the target, and measures the difference with a loss function.
+
+Gradient descent uses the loss to adjust model parameters in a direction that reduces prediction error. The learning rate controls the size of each adjustment. If the learning rate is too large, training can overshoot a useful solution; if it is too small, learning can take longer.
+
+The examples used to fit model parameters are the training set. A separate validation set helps us compare choices such as model size and regularization. We keep the test set separate until the end so that it gives an independent estimate of performance on data the model did not use during development.
+
+Overfitting happens when a model learns details that are specific to its training examples instead of patterns that generalize. A model can achieve low training loss and still perform poorly on new examples. More representative data, regularization, and a simpler model can help.
+
+When you review a machine learning experiment, identify the dataset split, the metric, and the decision made from validation results. Then check whether the final test set stayed independent. This makes it easier to reason about what a reported evaluation does and does not show.

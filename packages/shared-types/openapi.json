@@ -1,0 +1,1167 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ClassBridge AI API",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Healthz",
+        "description": "Liveness endpoint used by Compose and CI.",
+        "operationId": "healthz_healthz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Healthz Healthz Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Register",
+        "description": "Register a lecturer and start their authenticated session.",
+        "operationId": "register_api_v1_auth_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Login",
+        "description": "Authenticate a lecturer using an IP/email failure budget.",
+        "operationId": "login_api_v1_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Logout",
+        "description": "Clear the lecturer session cookie.",
+        "operationId": "logout_api_v1_auth_logout_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Me",
+        "description": "Return the authenticated lecturer profile.",
+        "operationId": "me_api_v1_auth_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/classrooms": {
+      "post": {
+        "tags": [
+          "classrooms"
+        ],
+        "summary": "Create",
+        "description": "Create a classroom for the authenticated lecturer.",
+        "operationId": "create_api_v1_classrooms_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClassroomCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassroomResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/classrooms/{classroom_id}": {
+      "get": {
+        "tags": [
+          "classrooms"
+        ],
+        "summary": "Get By Id",
+        "description": "Return a classroom belonging to the authenticated lecturer.",
+        "operationId": "get_by_id_api_v1_classrooms__classroom_id__get",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "classroom_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Classroom Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassroomResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/classrooms/join/{join_code}/status": {
+      "get": {
+        "tags": [
+          "classrooms"
+        ],
+        "summary": "Get Status",
+        "description": "Return public status, with independent polling and stricter 404 budgets.",
+        "operationId": "get_status_api_v1_classrooms_join__join_code__status_get",
+        "parameters": [
+          {
+            "name": "join_code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Join Code"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassroomStatusResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/participants/join": {
+      "post": {
+        "tags": [
+          "classrooms"
+        ],
+        "summary": "Join",
+        "description": "Join by code; count failed attempts separately from successful joins.",
+        "operationId": "join_api_v1_participants_join_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudentJoinRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentJoinResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/realtime/ticket": {
+      "post": {
+        "tags": [
+          "realtime"
+        ],
+        "summary": "Create Ticket",
+        "description": "Issue a one-time short-lived ticket to an owned lecturer or student.",
+        "operationId": "create_ticket_api_v1_realtime_ticket_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/realtime/classrooms/{classroom_id}/start": {
+      "post": {
+        "tags": [
+          "realtime"
+        ],
+        "summary": "Start",
+        "description": "Start a classroom once and run the mock source on this API instance.",
+        "operationId": "start_api_v1_realtime_classrooms__classroom_id__start_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "classroom_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Classroom Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartSessionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/realtime/classrooms/{classroom_id}/end": {
+      "post": {
+        "tags": [
+          "realtime"
+        ],
+        "summary": "End",
+        "description": "Flush a partial, stop the local mock source, then end the session.",
+        "operationId": "end_api_v1_realtime_classrooms__classroom_id__end_post",
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "classroom_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Classroom Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EndSessionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AuthRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 320,
+            "format": "email",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 12,
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "AuthRequest",
+        "description": "Credentials for registration and login."
+      },
+      "AuthResponse": {
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/UserResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user"
+        ],
+        "title": "AuthResponse",
+        "description": "Successful lecturer authentication response."
+      },
+      "ClassroomCreate": {
+        "properties": {
+          "course": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Course"
+          },
+          "topic": {
+            "type": "string",
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Topic"
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "maximum": 600.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Duration Minutes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "course",
+          "topic",
+          "duration_minutes"
+        ],
+        "title": "ClassroomCreate",
+        "description": "Input required to create a classroom."
+      },
+      "ClassroomResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "course": {
+            "type": "string",
+            "title": "Course"
+          },
+          "topic": {
+            "type": "string",
+            "title": "Topic"
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "title": "Duration Minutes"
+          },
+          "join_code": {
+            "type": "string",
+            "title": "Join Code"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "waiting",
+              "in_progress",
+              "ended"
+            ],
+            "title": "Status"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "course",
+          "topic",
+          "duration_minutes",
+          "join_code",
+          "status",
+          "created_at"
+        ],
+        "title": "ClassroomResponse",
+        "description": "Classroom details visible to its lecturer."
+      },
+      "ClassroomStatusResponse": {
+        "properties": {
+          "classroom_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Classroom Id"
+          },
+          "join_code": {
+            "type": "string",
+            "title": "Join Code"
+          },
+          "course": {
+            "type": "string",
+            "title": "Course"
+          },
+          "topic": {
+            "type": "string",
+            "title": "Topic"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "waiting",
+              "in_progress",
+              "ended"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "classroom_id",
+          "join_code",
+          "course",
+          "topic",
+          "status"
+        ],
+        "title": "ClassroomStatusResponse",
+        "description": "Public classroom status used by the student waiting room."
+      },
+      "EndSessionResponse": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "status": {
+            "type": "string",
+            "const": "ended",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_id",
+          "status"
+        ],
+        "title": "EndSessionResponse",
+        "description": "Ended session identifier and classroom lifecycle status."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "ParticipantResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "display_name"
+        ],
+        "title": "ParticipantResponse",
+        "description": "Public participant information."
+      },
+      "StartSessionResponse": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "status": {
+            "type": "string",
+            "const": "in_progress",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_id",
+          "status"
+        ],
+        "title": "StartSessionResponse",
+        "description": "Started session identifier and classroom lifecycle status."
+      },
+      "StudentJoinRequest": {
+        "properties": {
+          "join_code": {
+            "type": "string",
+            "title": "Join Code"
+          },
+          "display_name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Display Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "join_code",
+          "display_name"
+        ],
+        "title": "StudentJoinRequest",
+        "description": "Anonymous student join input."
+      },
+      "StudentJoinResponse": {
+        "properties": {
+          "participant": {
+            "$ref": "#/components/schemas/ParticipantResponse"
+          },
+          "classroom": {
+            "$ref": "#/components/schemas/ClassroomStatusResponse"
+          },
+          "participant_token": {
+            "type": "string",
+            "title": "Participant Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "participant",
+          "classroom",
+          "participant_token"
+        ],
+        "title": "StudentJoinResponse",
+        "description": "Successful anonymous join response; token is returned once."
+      },
+      "TicketRequest": {
+        "properties": {
+          "classroom_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Classroom Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "classroom_id"
+        ],
+        "title": "TicketRequest",
+        "description": "Classroom for which to issue a one-time WebSocket ticket."
+      },
+      "TicketResponse": {
+        "properties": {
+          "ticket": {
+            "type": "string",
+            "title": "Ticket"
+          },
+          "expires_in": {
+            "type": "integer",
+            "title": "Expires In"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ticket",
+          "expires_in"
+        ],
+        "title": "TicketResponse",
+        "description": "Opaque, short-lived one-time WebSocket credential."
+      },
+      "UserResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email"
+        ],
+        "title": "UserResponse",
+        "description": "Public lecturer profile."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "SessionStartedEvent": {
+        "additionalProperties": false,
+        "description": "Session lifecycle start notification.",
+        "properties": {
+          "version": {
+            "const": 1,
+            "default": 1,
+            "title": "Version",
+            "type": "integer"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "type": {
+            "const": "session.started",
+            "default": "session.started",
+            "title": "Type",
+            "type": "string"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "status": {
+            "const": "in_progress",
+            "default": "in_progress",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "occurred_at",
+          "session_id"
+        ],
+        "title": "SessionStartedEvent",
+        "type": "object"
+      },
+      "CaptionPartialEvent": {
+        "additionalProperties": false,
+        "description": "Transient caption hypothesis; never stored.",
+        "properties": {
+          "version": {
+            "const": 1,
+            "default": 1,
+            "title": "Version",
+            "type": "integer"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "type": {
+            "const": "caption.partial",
+            "default": "caption.partial",
+            "title": "Type",
+            "type": "string"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "t_start_ms": {
+            "title": "T Start Ms",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "occurred_at",
+          "session_id",
+          "text",
+          "t_start_ms"
+        ],
+        "title": "CaptionPartialEvent",
+        "type": "object"
+      },
+      "CaptionFinalEvent": {
+        "additionalProperties": false,
+        "description": "Immutable, persisted caption with its per-session sequence.",
+        "properties": {
+          "version": {
+            "const": 1,
+            "default": 1,
+            "title": "Version",
+            "type": "integer"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "type": {
+            "const": "caption.final",
+            "default": "caption.final",
+            "title": "Type",
+            "type": "string"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "seq": {
+            "exclusiveMinimum": 0,
+            "title": "Seq",
+            "type": "integer"
+          },
+          "t_start_ms": {
+            "minimum": 0,
+            "title": "T Start Ms",
+            "type": "integer"
+          },
+          "t_end_ms": {
+            "minimum": 0,
+            "title": "T End Ms",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "occurred_at",
+          "session_id",
+          "seq",
+          "t_start_ms",
+          "t_end_ms",
+          "text"
+        ],
+        "title": "CaptionFinalEvent",
+        "type": "object"
+      },
+      "SessionEndedEvent": {
+        "additionalProperties": false,
+        "description": "Session lifecycle end notification.",
+        "properties": {
+          "version": {
+            "const": 1,
+            "default": 1,
+            "title": "Version",
+            "type": "integer"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "type": {
+            "const": "session.ended",
+            "default": "session.ended",
+            "title": "Type",
+            "type": "string"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "status": {
+            "const": "ended",
+            "default": "ended",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "occurred_at",
+          "session_id"
+        ],
+        "title": "SessionEndedEvent",
+        "type": "object"
+      },
+      "ParticipantsCountEvent": {
+        "additionalProperties": false,
+        "description": "Number of distinct student participants with live connections.",
+        "properties": {
+          "version": {
+            "const": 1,
+            "default": 1,
+            "title": "Version",
+            "type": "integer"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "type": {
+            "const": "participants.count",
+            "default": "participants.count",
+            "title": "Type",
+            "type": "string"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "count": {
+            "minimum": 0,
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "occurred_at",
+          "session_id",
+          "count"
+        ],
+        "title": "ParticipantsCountEvent",
+        "type": "object"
+      },
+      "ResumeMessage": {
+        "description": "Client cursor; null requests bounded recent history for first join.",
+        "properties": {
+          "type": {
+            "const": "resume",
+            "default": "resume",
+            "title": "Type",
+            "type": "string"
+          },
+          "last_seen_seq": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Last Seen Seq"
+          }
+        },
+        "title": "ResumeMessage",
+        "type": "object"
+      },
+      "HeartbeatMessage": {
+        "description": "Application heartbeat that refreshes Redis presence.",
+        "properties": {
+          "type": {
+            "const": "heartbeat",
+            "default": "heartbeat",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "title": "HeartbeatMessage",
+        "type": "object"
+      },
+      "RealtimeServerEvent": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SessionStartedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CaptionPartialEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CaptionFinalEvent"
+          },
+          {
+            "$ref": "#/components/schemas/SessionEndedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ParticipantsCountEvent"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "session.started": "#/components/schemas/SessionStartedEvent",
+            "caption.partial": "#/components/schemas/CaptionPartialEvent",
+            "caption.final": "#/components/schemas/CaptionFinalEvent",
+            "session.ended": "#/components/schemas/SessionEndedEvent",
+            "participants.count": "#/components/schemas/ParticipantsCountEvent"
+          }
+        }
+      },
+      "ClientMessage": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ResumeMessage"
+          },
+          {
+            "$ref": "#/components/schemas/HeartbeatMessage"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "resume": "#/components/schemas/ResumeMessage",
+            "heartbeat": "#/components/schemas/HeartbeatMessage"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "APIKeyCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "lecturer_session"
+      }
+    }
+  }
+}

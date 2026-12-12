@@ -1,0 +1,13 @@
+{
+  "name": "@classbridge/shared-types",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "types": "./src/openapi.ts",
+  "exports": {
+    ".": "./src/openapi.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

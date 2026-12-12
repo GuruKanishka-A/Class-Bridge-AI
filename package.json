@@ -1,0 +1,24 @@
+{
+  "name": "classbridge-ai",
+  "private": true,
+  "workspaces": [
+    "apps/web",
+    "packages/shared-types"
+  ],
+  "scripts": {
+    "lint": "npm run lint --workspaces --if-present",
+    "format:check": "prettier --check \"apps/web/**/*.{ts,tsx,js,jsx,json,css}\" \"packages/**/*.{ts,json}\" \"*.json\"",
+    "format": "prettier --write \"apps/web/**/*.{ts,tsx,js,jsx,json,css}\" \"packages/**/*.{ts,json}\" \"*.json\"",
+    "openapi:export": "python apps/api/scripts/export_openapi.py packages/shared-types/openapi.json",
+    "openapi:types": "openapi-typescript packages/shared-types/openapi.json --output packages/shared-types/src/openapi.ts",
+    "openapi:verify": "npm run openapi:export && npm run openapi:types && git diff --exit-code -- packages/shared-types/openapi.json packages/shared-types/src/openapi.ts"
+  },
+  "overrides": {
+    "postcss": "8.5.31"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.6.1",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.2"
+  }
+}

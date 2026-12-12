@@ -1,0 +1,104 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-classbridge}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-change-me}
+      POSTGRES_DB: ${POSTGRES_DB:-classbridge}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-test-db.sql:/docker-entrypoint-initdb.d/10-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-classbridge} -d ${POSTGRES_DB:-classbridge}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://classbridge:local-dev-change-me@postgres:5432/classbridge}
+      JWT_SECRET: ${JWT_SECRET:-local-development-secret-change-before-deployment-000}
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://classbridge:local-dev-change-me@postgres:5432/classbridge}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      JWT_SECRET: ${JWT_SECRET:-local-development-secret-change-before-deployment-000}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      JWT_EXPIRE_HOURS: ${JWT_EXPIRE_HOURS:-8}
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+      WEBSOCKET_TICKET_TTL_SECONDS: ${WEBSOCKET_TICKET_TTL_SECONDS:-30}
+      TRANSCRIPT_HISTORY_LIMIT: ${TRANSCRIPT_HISTORY_LIMIT:-50}
+      MOCK_TRANSCRIPT_SPEED: ${MOCK_TRANSCRIPT_SPEED:-1.0}
+      CAPTION_PARTIAL_HZ: ${CAPTION_PARTIAL_HZ:-5}
+      WEBSOCKET_HEARTBEAT_SECONDS: ${WEBSOCKET_HEARTBEAT_SECONDS:-15}
+      WEBSOCKET_PRESENCE_TTL_SECONDS: ${WEBSOCKET_PRESENCE_TTL_SECONDS:-45}
+      WEBSOCKET_MAX_MESSAGE_BYTES: ${WEBSOCKET_MAX_MESSAGE_BYTES:-4096}
+      WEBSOCKET_CONNECTION_LIMIT_PER_IP: ${WEBSOCKET_CONNECTION_LIMIT_PER_IP:-150}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  web:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+        NEXT_PUBLIC_WS_BASE_URL: ${NEXT_PUBLIC_WS_BASE_URL:-ws://localhost:8000/api/v1/realtime/ws}
+        NEXT_PUBLIC_WS_HEARTBEAT_MS: ${NEXT_PUBLIC_WS_HEARTBEAT_MS:-15000}
+        API_INTERNAL_URL: http://api:8000
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+      API_INTERNAL_URL: http://api:8000
+      NEXT_PUBLIC_WS_BASE_URL: ${NEXT_PUBLIC_WS_BASE_URL:-ws://localhost:8000/api/v1/realtime/ws}
+      NEXT_PUBLIC_WS_HEARTBEAT_MS: ${NEXT_PUBLIC_WS_HEARTBEAT_MS:-15000}
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+volumes:
+  postgres_data:
